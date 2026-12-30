@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hariharan R | ECE portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Atkinson+Hyperlegible&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef4ef;--card:#fff;--ink:#0f2a22;--trace:#0d6b4f;--copper:#a65a1c;--scope:#08241c;--beam:#7dffb8}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0b1d18;--card:#122a23;--ink:#e3f1ea;--trace:#4fd1a0;--copper:#eda45c;--scope:#04120e}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 'Atkinson Hyperlegible',sans-serif}
+main,nav,footer{max-width:900px;margin:auto;padding:0 20px}
+h1,h2,h3{font-family:'Chakra Petch',sans-serif;line-height:1.15}
+h1{font-size:clamp(2.4rem,9vw,4.6rem);margin:32px 0 8px}
+h2{margin:64px 0 16px;border-bottom:3px solid var(--copper);padding-bottom:6px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding-top:16px}
+a{color:var(--trace)}
+.scope{background:var(--scope);border-radius:14px;padding:12px;margin-top:24px}
+canvas{width:100%;height:170px;display:block}
+button{font:inherit;cursor:pointer;background:transparent;color:var(--beam);border:1px solid var(--beam);border-radius:6px;padding:2px 14px;margin:8px 6px 0 0}
+button[aria-pressed=true]{background:var(--beam);color:#08241c}
+:focus-visible{outline:3px solid var(--copper);outline-offset:2px}
+.grid{display:grid;gap:28px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.chip{background:var(--card);border:2px solid var(--trace);border-radius:6px;padding:10px;position:relative;cursor:zoom-in;color:var(--ink);margin:0;text-align:left}
+.chip::before,.chip::after{content:"";position:absolute;top:14px;bottom:14px;width:9px;background:repeating-linear-gradient(var(--copper) 0 7px,transparent 7px 18px)}
+.chip::before{right:100%}.chip::after{left:100%}
+.chip img{width:100%;aspect-ratio:4/3;object-fit:contain;display:block}
+dialog{border:0;padding:0;background:transparent;max-width:95vw}
+dialog img{max-width:95vw;max-height:90vh;display:block}
+dialog::backdrop{background:#000c}
+footer{padding-block:48px}
+@media(max-width:500px){.grid{padding:0 10px}}
+</style>
+</head>
+<body>
+<nav><a href="#about">About</a><a href="#certs">Certificates</a><a href="#projects">Projects</a></nav>
+<main>
+<h1>Hariharan R</h1>
+<p>First-year Electronics and Communication Engineering student at KPRIET.</p>
+<div class="scope">
+  <canvas id="c" aria-label="Animated oscilloscope waveform"></canvas>
+  <button data-w="sine" aria-pressed="true">Sine</button><button data-w="square" aria-pressed="false">Square</button><button data-w="triangle" aria-pressed="false">Triangle</button>
+</div>
+
+<h2 id="about">About me</h2>
+<!-- EDIT: write about yourself here -->
+<p>I’m starting my journey in electronics and communication. This page is my logbook: what I learn, what I build and the certificates I earn along the way.</p>
+<p><strong>Areas I’m exploring:</strong> circuits, programming and embedded systems.</p>
+
+<h2 id="certs">Certificates</h2>
+<p id="msg">Loading certificates…</p>
+<div class="grid" id="grid"></div>
+
+<h2 id="projects">Projects</h2>
+<!-- EDIT: copy the two lines below for each new project -->
+<h3>First project coming soon</h3>
+<p>I’ll add my builds here, with what they do and what I learned.</p>
+</main>
+<footer id="foot">Hariharan R, KPRIET</footer>
+<dialog id="box"><img alt=""></dialog>
+
+<script>
+// Oscilloscope
+const c=document.getElementById('c'),x=c.getContext('2d');
+let wave='sine',t=0;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function draw(){
+  const w=c.width=c.clientWidth,h=c.height=c.clientHeight;
+  x.strokeStyle='#1d5a45';x.beginPath();
+  for(let i=0;i<w;i+=40){x.moveTo(i,0);x.lineTo(i,h)}
+  for(let j=5;j<h;j+=40){x.moveTo(0,j);x.lineTo(w,j)}
+  x.stroke();
+  x.strokeStyle='#7dffb8';x.lineWidth=3;x.beginPath();
+  for(let i=0;i<=w;i++){
+    const s=Math.sin((i+t)/30);
+    const v=wave==='sine'?s:wave==='square'?Math.sign(s):Math.asin(s)*2/Math.PI;
+    x.lineTo(i,h/2-v*h*.33);
+  }
+  x.stroke();
+}
+function loop(){t+=2;draw();if(!still)requestAnimationFrame(loop)}
+loop();
+document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{
+  wave=b.dataset.w;
+  document.querySelectorAll('[data-w]').forEach(o=>o.setAttribute('aria-pressed',o===b));
+  if(still)draw();
+});
+
+// Certificates: every image in the "certificates" folder appears automatically
+const msg=document.getElementById('msg'),grid=document.getElementById('grid'),box=document.getElementById('box');
+box.onclick=()=>box.close();
+async function load(){
+  if(!location.hostname.endsWith('.github.io')){
+    msg.textContent='Certificates appear here once the site is live on GitHub Pages.';return;
+  }
+  const user=location.hostname.split('.')[0];
+  const repo=location.pathname.split('/')[1];
+  const name=repo&&!repo.includes('.html')?repo:location.hostname;
+  const a=document.createElement('a');
+  a.href='https://github.com/'+user;a.textContent='My GitHub';
+  document.getElementById('foot').append(' | ',a);
+  try{
+    const r=await fetch(`https://api.github.com/repos/${user}/${name}/contents/certificates`);
+    if(!r.ok)throw 0;
+    const files=(await r.json()).filter(f=>/\.(jpe?g|png|webp|gif)$/i.test(f.name));
+    msg.textContent=files.length?'Select a certificate to see it larger.':'No certificates yet. Add photos to the certificates folder.';
+    for(const f of files){
+      const title=f.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ');
+      const b=document.createElement('button');b.className='chip';
+      const img=new Image();img.src='certificates/'+encodeURIComponent(f.name);img.alt=title;img.loading='lazy';
+      b.append(img,title);
+      b.onclick=()=>{const big=box.querySelector('img');big.src=img.src;big.alt=title;box.showModal()};
+      grid.append(b);
+    }
+  }catch{msg.textContent='Certificates could not load. Check that the repository is public and has a certificates folder, then refresh.'}
+}
+load();
+</script>
+</body>
+</html>
